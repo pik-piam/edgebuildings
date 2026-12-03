@@ -9,6 +9,8 @@
 #'   version tags as names
 #' @param outputFile path character, path to pdf that is created. If NULL, the
 #'   file projection.pdf is created in the first path provided in \code{path}.
+#' @param scenario character, optional vector of scenario names. If provided,
+#'   only these scenarios are compared. If NULL, all scenarios are used.
 #' @param recoverRegions character, edgebuildings regions to be recovered from
 #'   aggregated regions in order to plot them separately.
 #'
@@ -26,7 +28,8 @@
 #'   element_text geom_tile coord_equal theme_classic
 #' @export
 
-visualiseScenarios <- function(path, outputFile = NULL, recoverRegions = "DEU") {
+visualiseScenarios <- function(path, outputFile = NULL, scenario = NULL,
+                              recoverRegions = "DEU") {
 
 
   # READ -----------------------------------------------------------------------
@@ -72,6 +75,15 @@ visualiseScenarios <- function(path, outputFile = NULL, recoverRegions = "DEU") 
         mutate(version = v)
     }))
   )
+
+  if (!is.null(scenario)) {
+    missingScen <- setdiff(scenario, unique(data$scenario))
+    if (length(missingScen) > 0) {
+      warning("Scenarios not found in the data: ",
+              paste(missingScen, collapse = ", "))
+    }
+    data <- data[data$scenario %in% scenario, ]
+  }
 
   data$scenario <- factor(data$scenario,
                           sort(unique(data$scenario)))
